@@ -50,8 +50,8 @@ class Movies:
         return [
             item for item in self.list
             if (not title or title.lower() in item.title.lower())
-            and (not genres or all(genre.lower() in genres_lowered for genre in genres))
-            and (not studios or all(studio.lower() in studios_lowered for studio in studios))
+            and (not genres or all(genre.lower() in genres_lowered for genre in item.genres))
+            and (not studios or all(studio.lower() in studios_lowered for studio in item.studios))
             and (
                 min_vote_average is None
                 or item.vote_average >= min_vote_average
