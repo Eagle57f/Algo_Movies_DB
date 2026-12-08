@@ -1,5 +1,8 @@
 import math
-from by_attributes import Movies, movies
+
+import pandas as pd
+
+from by_attributes import DATA_DIR, Movies, movies
 
 movie_list = Movies(movies).list
 
@@ -9,7 +12,6 @@ TAGS = [
     "Crime", "Animation", "Romance", "Horror", "Music", "Drama",
     "Adventure", "Mystery",
 ]
-TAG_INDEX = {tag: i for i, tag in enumerate(TAGS)}
 
 
 
@@ -19,288 +21,124 @@ class Question:
         self.answers = answers
         self.weights = weights
 
-QUESTIONS = [
-    Question(
-        "Dans une ville inconnue, que voulez-vous découvrir ?",
-        [
-            "Une affaire criminelle pleine de secrets",
-            "Des rues étranges peuplées de créatures",
-            "Des habitants et leur quotidien",
-        ],
-        [
-            {"Crime": 1, "Mystery": .9, "Thriller": .7},
-            {"Fantasy": 1, "Horror": .6, "Mystery": .5},
-            {"Drama": .8, "Documentary": .5, "Foreign": .4},
-        ],
-    ),
 
-    Question(
-        "Quel type de danger rend un film captivant ?",
-        [
-            "Une guerre imminente",
-            "Une menace invisible qui se rapproche",
-            "Un monde qui s'effondre à cause de la technologie",
-        ],
-        [
-            {"War": 1, "Action": .7, "Drama": .6},
-            {"Thriller": 1, "Horror": .7, "Mystery": .6},
-            {"Science Fiction": 1, "Thriller": .7, "Drama": .5},
-        ],
-    ),
-
-    Question(
-        "Votre soirée idéale ressemble plutôt à...",
-        [
-            "Une comédie absurde entre amis",
-            "Une aventure spectaculaire dans un monde imaginaire",
-            "Une histoire d'amour compliquée",
-        ],
-        [
-            {"Comedy": 1, "Family": .3},
-            {"Adventure": 1, "Fantasy": .8, "Action": .6},
-            {"Romance": 1, "Drama": .8},
-        ],
-    ),
-
-    Question(
-        "Quel personnage vous attire le plus ?",
-        [
-            "Un détective brillant mais tourmenté",
-            "Un guerrier prêt à tout sacrifier",
-            "Une personne ordinaire qui découvre un pouvoir extraordinaire",
-        ],
-        [
-            {"Mystery": 1, "Crime": .8, "Drama": .5},
-            {"War": .9, "Action": .9, "Drama": .7},
-            {"Fantasy": .9, "Adventure": .8, "Family": .3},
-        ],
-    ),
-
-    Question(
-        "Vous préférez voyager...",
-        [
-            "Dans un pays dont vous ne connaissez pas la culture",
-            "Dans une galaxie lointaine",
-            "Dans l'Ouest américain du XIXe siècle",
-        ],
-        [
-            {"Foreign": 1, "Drama": .5, "Documentary": .4},
-            {"Science Fiction": 1, "Adventure": .8, "Fantasy": .5},
-            {"Western": 1, "Action": .7, "Drama": .5},
-        ],
-    ),
-
-    Question(
-        "Quelle émotion voulez-vous ressentir après le film ?",
-        [
-            "Avoir ri sans pouvoir vous arrêter",
-            "Avoir eu peur de regarder derrière vous",
-            "Être profondément ému",
-        ],
-        [
-            {"Comedy": 1},
-            {"Horror": 1, "Thriller": .8, "Mystery": .4},
-            {"Drama": 1, "Romance": .5, "War": .3},
-        ],
-    ),
-
-    Question(
-        "Quel décor semble le plus intéressant ?",
-        [
-            "Un manoir isolé pendant une tempête",
-            "Une jungle remplie de ruines anciennes",
-            "Une banlieue familiale en apparence parfaite",
-        ],
-        [
-            {"Horror": .9, "Mystery": .9, "Thriller": .7},
-            {"Adventure": 1, "Fantasy": .7, "Action": .5},
-            {"Drama": .8, "Mystery": .7, "Crime": .5},
-        ],
-    ),
-
-    Question(
-        "Quel conflit vous intéresse le plus ?",
-        [
-            "Deux familles qui se déchirent",
-            "Un héros contre une organisation puissante",
-            "L'humanité contre une intelligence artificielle",
-        ],
-        [
-            {"Drama": 1, "Romance": .6, "Crime": .4},
-            {"Action": .9, "Thriller": .9, "Crime": .7},
-            {"Science Fiction": 1, "Thriller": .7, "Drama": .5},
-        ],
-    ),
-
-    Question(
-        "Que regarderiez-vous un dimanche après-midi ?",
-        [
-            "Un film animé drôle et inventif",
-            "Un documentaire sur un sujet fascinant",
-            "Une aventure légère avec des héros attachants",
-        ],
-        [
-            {"Animation": 1, "Comedy": .7, "Family": .7, "Fantasy": .4},
-            {"Documentary": 1},
-            {"Adventure": .8, "Family": .8, "Comedy": .5},
-        ],
-    ),
-
-    Question(
-        "Quelle relation voulez-vous suivre ?",
-        [
-            "Un couple qui tente de se retrouver",
-            "Un groupe de survivants qui doit coopérer",
-            "Une famille qui cache un lourd secret",
-        ],
-        [
-            {"Romance": 1, "Drama": .8},
-            {"Horror": .7, "Thriller": .7, "Action": .6, "Drama": .5},
-            {"Drama": .9, "Mystery": .8, "Crime": .5},
-        ],
-    ),
-
-    Question(
-        "Quel type de héros préférez-vous ?",
-        [
-            "Un hors-la-loi charismatique",
-            "Un scientifique qui remet le monde en question",
-            "Un parent maladroit mais attachant",
-        ],
-        [
-            {"Western": .9, "Crime": .8, "Action": .5},
-            {"Science Fiction": .9, "Mystery": .6, "Drama": .4},
-            {"Family": 1, "Comedy": .8, "Drama": .4},
-        ],
-    ),
-
-    Question(
-        "Quel film choisir pour plusieurs générations ?",
-        [
-            "Une aventure fantastique accessible à tous",
-            "Une comédie avec des personnages décalés",
-            "Un film d'animation visuellement spectaculaire",
-        ],
-        [
-            {"Family": 1, "Fantasy": .8, "Adventure": .8},
-            {"Comedy": 1, "Family": .6},
-            {"Animation": 1, "Fantasy": .7, "Adventure": .6},
-        ],
-    ),
-
-    Question(
-        "Quel mystère vous intrigue le plus ?",
-        [
-            "Une disparition jamais résolue",
-            "Une maison qui semble vivante",
-            "Un signal venu d'une autre planète",
-        ],
-        [
-            {"Mystery": 1, "Thriller": .8, "Crime": .7},
-            {"Horror": 1, "Mystery": .8, "Fantasy": .4},
-            {"Science Fiction": 1, "Mystery": .8, "Adventure": .5},
-        ],
-    ),
-
-    Question(
-        "Quelle bande originale vous attire ?",
-        [
-            "Des chansons qui font avancer l'histoire",
-            "Une musique épique pendant une bataille",
-            "Des chansons entraînantes dans une comédie",
-        ],
-        [
-            {"Music": 1, "Drama": .6, "Romance": .5},
-            {"War": .8, "Action": .8, "Music": .7},
-            {"Music": .8, "Comedy": .9},
-        ],
-    ),
-
-    Question(
-        "Dans quel monde aimeriez-vous passer deux heures ?",
-        [
-            "Un royaume magique avec des créatures étranges",
-            "Une société futuriste très contrôlée",
-            "Une petite ville réaliste avec des personnages complexes",
-        ],
-        [
-            {"Fantasy": 1, "Adventure": .8, "Animation": .3},
-            {"Science Fiction": 1, "Thriller": .8, "Drama": .5},
-            {"Drama": .9, "Foreign": .4, "Mystery": .4},
-        ],
-    ),
-
-    Question(
-        "Quel événement historique vous intéresse ?",
-        [
-            "Une grande bataille racontée de l'intérieur",
-            "La conquête d'un territoire sauvage",
-            "La vie quotidienne de personnes oubliées",
-        ],
-        [
-            {"War": 1, "Drama": .8, "Action": .6},
-            {"Western": .9, "Adventure": .8, "Drama": .5},
-            {"Documentary": 1, "Drama": .6, "Foreign": .5},
-        ],
-    ),
-
-    Question(
-        "Quel type de tension préférez-vous ?",
-        [
-            "Ne pas savoir qui dit la vérité",
-            "Sentir qu'une créature peut surgir à tout moment",
-            "Voir deux adversaires se préparer à s'affronter",
-        ],
-        [
-            {"Mystery": .9, "Thriller": 1, "Drama": .5},
-            {"Horror": 1, "Thriller": .8},
-            {"Action": 1, "War": .7, "Western": .4},
-        ],
-    ),
-
-    Question(
-        "Quelle histoire d'amour vous attire ?",
-        [
-            "Deux personnes que tout oppose",
-            "Un amour impossible dans un monde fantastique",
-            "Une relation drôle, chaotique et imprévisible",
-        ],
-        [
-            {"Romance": 1, "Drama": .8},
-            {"Romance": .9, "Fantasy": .8, "Drama": .6},
-            {"Romance": .8, "Comedy": .9},
-        ],
-    ),
-
-    Question(
-        "Quel film pourrait changer votre perspective ?",
-        [
-            "Un documentaire sur un enjeu de société",
-            "Une fiction sur une guerre vue par des civils",
-            "Une histoire de science-fiction sur l'avenir de l'humanité",
-        ],
-        [
-            {"Documentary": 1, "Drama": .5},
-            {"War": .9, "Drama": 1, "Foreign": .5},
-            {"Science Fiction": 1, "Drama": .7, "Mystery": .4},
-        ],
-    ),
-
-    Question(
-        "Quelle expérience voulez-vous vivre ?",
-        [
-            "Être complètement absorbé par une enquête",
-            "Sortir du film avec le sourire",
-            "Ne plus oser éteindre la lumière",
-        ],
-        [
-            {"Mystery": 1, "Crime": .8, "Thriller": .8},
-            {"Comedy": 1, "Family": .5, "Romance": .3},
-            {"Horror": 1, "Thriller": .8, "Mystery": .6},
-        ],
-    ),
+QUESTION_WEIGHTS = [
+    [
+        {'Crime': 1, 'Mystery': 0.9, 'Thriller': 0.7},
+        {'Fantasy': 1, 'Horror': 0.6, 'Mystery': 0.5},
+        {'Drama': 0.8, 'Documentary': 0.5, 'Foreign': 0.4},
+    ],
+    [
+        {'War': 1, 'Action': 0.7, 'Drama': 0.6},
+        {'Thriller': 1, 'Horror': 0.7, 'Mystery': 0.6},
+        {'Science Fiction': 1, 'Thriller': 0.7, 'Drama': 0.5},
+    ],
+    [
+        {'Comedy': 1, 'Family': 0.3},
+        {'Adventure': 1, 'Fantasy': 0.8, 'Action': 0.6},
+        {'Romance': 1, 'Drama': 0.8},
+    ],
+    [
+        {'Mystery': 1, 'Crime': 0.8, 'Drama': 0.5},
+        {'War': 0.9, 'Action': 0.9, 'Drama': 0.7},
+        {'Fantasy': 0.9, 'Adventure': 0.8, 'Family': 0.3},
+    ],
+    [
+        {'Foreign': 1, 'Drama': 0.5, 'Documentary': 0.4},
+        {'Science Fiction': 1, 'Adventure': 0.8, 'Fantasy': 0.5},
+        {'Western': 1, 'Action': 0.7, 'Drama': 0.5},
+    ],
+    [
+        {'Comedy': 1},
+        {'Horror': 1, 'Thriller': 0.8, 'Mystery': 0.4},
+        {'Drama': 1, 'Romance': 0.5, 'War': 0.3},
+    ],
+    [
+        {'Horror': 0.9, 'Mystery': 0.9, 'Thriller': 0.7},
+        {'Adventure': 1, 'Fantasy': 0.7, 'Action': 0.5},
+        {'Drama': 0.8, 'Mystery': 0.7, 'Crime': 0.5},
+    ],
+    [
+        {'Drama': 1, 'Romance': 0.6, 'Crime': 0.4},
+        {'Action': 0.9, 'Thriller': 0.9, 'Crime': 0.7},
+        {'Science Fiction': 1, 'Thriller': 0.7, 'Drama': 0.5},
+    ],
+    [
+        {'Animation': 1, 'Comedy': 0.7, 'Family': 0.7, 'Fantasy': 0.4},
+        {'Documentary': 1},
+        {'Adventure': 0.8, 'Family': 0.8, 'Comedy': 0.5},
+    ],
+    [
+        {'Romance': 1, 'Drama': 0.8},
+        {'Horror': 0.7, 'Thriller': 0.7, 'Action': 0.6, 'Drama': 0.5},
+        {'Drama': 0.9, 'Mystery': 0.8, 'Crime': 0.5},
+    ],
+    [
+        {'Western': 0.9, 'Crime': 0.8, 'Action': 0.5},
+        {'Science Fiction': 0.9, 'Mystery': 0.6, 'Drama': 0.4},
+        {'Family': 1, 'Comedy': 0.8, 'Drama': 0.4},
+    ],
+    [
+        {'Family': 1, 'Fantasy': 0.8, 'Adventure': 0.8},
+        {'Comedy': 1, 'Family': 0.6},
+        {'Animation': 1, 'Fantasy': 0.7, 'Adventure': 0.6},
+    ],
+    [
+        {'Mystery': 1, 'Thriller': 0.8, 'Crime': 0.7},
+        {'Horror': 1, 'Mystery': 0.8, 'Fantasy': 0.4},
+        {'Science Fiction': 1, 'Mystery': 0.8, 'Adventure': 0.5},
+    ],
+    [
+        {'Music': 1, 'Drama': 0.6, 'Romance': 0.5},
+        {'War': 0.8, 'Action': 0.8, 'Music': 0.7},
+        {'Music': 0.8, 'Comedy': 0.9},
+    ],
+    [
+        {'Fantasy': 1, 'Adventure': 0.8, 'Animation': 0.3},
+        {'Science Fiction': 1, 'Thriller': 0.8, 'Drama': 0.5},
+        {'Drama': 0.9, 'Foreign': 0.4, 'Mystery': 0.4},
+    ],
+    [
+        {'War': 1, 'Drama': 0.8, 'Action': 0.6},
+        {'Western': 0.9, 'Adventure': 0.8, 'Drama': 0.5},
+        {'Documentary': 1, 'Drama': 0.6, 'Foreign': 0.5},
+    ],
+    [
+        {'Mystery': 0.9, 'Thriller': 1, 'Drama': 0.5},
+        {'Horror': 1, 'Thriller': 0.8},
+        {'Action': 1, 'War': 0.7, 'Western': 0.4},
+    ],
+    [
+        {'Romance': 1, 'Drama': 0.8},
+        {'Romance': 0.9, 'Fantasy': 0.8, 'Drama': 0.6},
+        {'Romance': 0.8, 'Comedy': 0.9},
+    ],
+    [
+        {'Documentary': 1, 'Drama': 0.5},
+        {'War': 0.9, 'Drama': 1, 'Foreign': 0.5},
+        {'Science Fiction': 1, 'Drama': 0.7, 'Mystery': 0.4},
+    ],
+    [
+        {'Mystery': 1, 'Crime': 0.8, 'Thriller': 0.8},
+        {'Comedy': 1, 'Family': 0.5, 'Romance': 0.3},
+        {'Horror': 1, 'Thriller': 0.8, 'Mystery': 0.6},
+    ],
 ]
 
+questions_data = pd.read_csv(
+    DATA_DIR / "questions.csv",
+    dtype=str,
+    keep_default_na=False,
+).to_dict("records")
+
+QUESTIONS = [
+    Question(
+        row["question"],
+        [row["answer_1"], row["answer_2"], row["answer_3"]],
+        QUESTION_WEIGHTS[index],
+    )
+    for index, row in enumerate(questions_data)
+]
 
 def ask_get():
     responses = []
@@ -401,14 +239,7 @@ def knn_movies(movies_vectors, user_vector, k=10):
 
         distances[movie_name] = math.sqrt(distance)
 
-    # Tri par distance croissante
-    sorted_distances = sorted(
-        distances.items(),
-        key=lambda item: item[1]
-    )
-
-    # Conservation des k films les plus proches
-    return dict(sorted_distances[:k])
+    return pd.Series(distances, dtype=float).nsmallest(k).to_dict()
 
 
 

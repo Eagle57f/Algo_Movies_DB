@@ -1,15 +1,15 @@
-import csv
-import ast
 from pathlib import Path
+
+import pandas as pd
 
 DATA_DIR = Path(__file__).parent
 
-with open(DATA_DIR / "movies.csv", "r", encoding="utf-8") as fichier:
-    reader = csv.reader(fichier)
-    movies = list(reader)
-
-
-
+movies = pd.read_csv(
+    DATA_DIR / "movies.csv",
+    header=None,
+    dtype=str,
+    keep_default_na=False,
+).values.tolist()
 
 
 class Movie:
